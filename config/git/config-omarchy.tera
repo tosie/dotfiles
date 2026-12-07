@@ -1,0 +1,14 @@
+{%- set omarchy = exec(command="sh -c 'command -v omarchy >/dev/null 2>&1 && command -v gh >/dev/null 2>&1 && printf yes || true'") | trim -%}
+{%- if omarchy == "yes" -%}
+# Rendered by mise from config/git/config-omarchy.tera in the dotfiles repo.
+# Edit that file, not this one. On Omarchy, GitHub over HTTPS signs in with
+# the GitHub CLI login. This is what `gh auth setup-git` writes. The empty
+# helper line drops the cache helper from config-linux for these two hosts.
+[credential "https://github.com"]
+  helper =
+  helper = !gh auth git-credential
+
+[credential "https://gist.github.com"]
+  helper =
+  helper = !gh auth git-credential
+{%- endif -%}

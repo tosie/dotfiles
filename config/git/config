@@ -1186,6 +1186,10 @@
 [includeIf "gitdir/i:/"]
   path = config-linux
 
+# Rendered only on Omarchy. Empty or missing everywhere else.
+[include]
+  path = config-omarchy
+
 # Local/private config goes in the include
 [include]
   path = local

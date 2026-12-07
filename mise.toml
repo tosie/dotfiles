@@ -114,6 +114,7 @@ final = "bash \"{{ config_root }}/script/set-fish-login-shell\""
 "~/.config/git/config-macos" = "config/git/config-macos"
 "~/.config/git/config-linux" = "config/git/config-linux"
 "~/.config/git/config-windows" = "config/git/config-windows"
+"~/.config/git/config-omarchy" = { source = "config/git/config-omarchy.tera", mode = "template", variants = [{ os = "linux" }] }
 "~/.config/git/local.example" = "config/git/local.example"
 "~/.config/nvim" = { source = "config/nvim", mode = "symlink" }
 "~/.gemrc" = "config/ruby/gemrc"
