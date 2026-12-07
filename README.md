@@ -31,7 +31,7 @@ Fish is not in winget. On Windows, install fish from [fishshell.com](https://fis
 | `config/atuin/config.toml` | `~/.config/atuin/config.toml` |
 | `config/ghostty/` | `~/.config/ghostty/` on macOS and Linux |
 | `config/fastfetch/` | `~/.config/fastfetch/` |
-| `config/tmux/tmux.conf` | `~/.config/tmux/tmux.conf` |
+| `config/tmux/tmux.conf`, `base.conf` | `~/.config/tmux/` |
 | `config/git/` | `~/.config/git/` |
 | `config/nvim/` | `~/.config/nvim` |
 | `config/ruby/gemrc`, `irbrc` | `~/.gemrc`, `~/.irbrc` |
@@ -74,8 +74,14 @@ On Omarchy, `theme.lua` loads `~/.local/state/omarchy/current/theme/neovim.lua` 
 
 ## iTerm
 
-`imgcat`, `imgls`, `it2*`, and `rmate` are on `PATH` everywhere. The image and `it2*` scripts print iTerm escape sequences, so they display when you SSH in from iTerm on macOS. `rmate` opens a file in an rmate listener on the machine you SSH from. `pbcopy` is the same clipboard script as `it2copy` and is installed on Linux and Windows, which is what tmux copy mode calls. On macOS the system `pbcopy` stays on `PATH`. On Windows, fish runs these scripts with `bash.exe` from Git for Windows. The iTerm app itself is not installed on Linux or Windows. Fish also loads iTerm's shell integration so prompt marks work over that SSH session.
+`imgcat`, `imgls`, `it2*`, and `rmate` are on `PATH` everywhere. The image and `it2*` scripts print iTerm escape sequences, so they display when you SSH in from iTerm on macOS. `rmate` opens a file in an rmate listener on the machine you SSH from. `pbcopy` is the same clipboard script as `it2copy` and is installed on Linux and Windows. On macOS the system `pbcopy` stays on `PATH`. On Windows, fish runs these scripts with `bash.exe` from Git for Windows. The iTerm app itself is not installed on Linux or Windows. Fish also loads iTerm's shell integration so prompt marks work over that SSH session.
 
 ## Ghostty and Hyprland
 
 Install Ghostty yourself. Bootstrap links its config, which uses Gruvbox, Berkeley Mono at 14pt, and Shift+Enter as a newline for Claude Code. `config/ghostty/config.d/hyprland.tera` is rendered to `~/.config/ghostty/config.d/hyprland`. The render runs `command -v Hyprland`. When that binary is present the file contains `async-backend = epoll`. When it is absent the file is empty.
+
+## tmux
+
+tmux works the way it does on Omarchy, on every machine. `tmux.conf` loads the config Omarchy ships (`/usr/share/omarchy/config/tmux/tmux.conf`) when that file exists, and `base.conf` everywhere else. `base.conf` is a copy of that Omarchy file, apart from the prefix `?` key, which stays tmux's built-in key list. Update the copy when Omarchy changes its config. Put settings for every machine in `tmux.conf` below the block that picks the file.
+
+The prefix is Ctrl-Space, and Ctrl-b still works. In copy mode `v` starts a selection and `y` copies it. The copy reaches the system clipboard through the terminal (OSC 52), not through `pbcopy`. iTerm only accepts it when "Applications in terminal may access clipboard" is on in its settings.
