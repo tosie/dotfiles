@@ -1,4 +1,5 @@
-# Tab-complete directories under ~/Developer for `c`.
+# Tab-complete directories for `c`, under the folder __c_root picks:
+# ~/Developer, or ~/Projects when ~/Developer does not exist.
 # Matching ignores case. The inserted path uses each directory's real name.
 # `c so` -> `c some/`, then `c some/pro` -> `c some/project/`.
 
@@ -34,8 +35,8 @@ function __c_find_child
 end
 
 function __c_complete_projects
-    set -l root "$HOME/Developer"
-    test -d "$root"; or return 0
+    set -l root (__c_root)
+    or return 0
 
     # Only the first argument is a project path.
     set -l tokens (commandline -opc)
