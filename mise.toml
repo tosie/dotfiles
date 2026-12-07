@@ -122,6 +122,7 @@ final = "bash \"{{ config_root }}/script/set-fish-login-shell\""
 "~/.local/bin/pbcopy" = { source = "bin/pbcopy", mode = "symlink", variants = [{ os = "linux" }, { os = "windows" }] }
 "~/.config/ghostty/config" = { source = "config/ghostty/config", mode = "symlink", variants = [{ os = "unix" }] }
 "~/.config/ghostty/config.d/hyprland" = { source = "config/ghostty/config.d/hyprland.tera", mode = "template", variants = [{ os = "unix" }] }
+"~/.config/ghostty/config.d/omarchy" = { source = "config/ghostty/config.d/omarchy.tera", mode = "template", variants = [{ os = "linux" }] }
 "~/.zshrc" = { mode = "absent" }
 "~/.zprofile" = { mode = "absent" }
 "~/.p10k.zsh" = { mode = "absent" }

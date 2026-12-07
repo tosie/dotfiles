@@ -78,7 +78,9 @@ On Omarchy, `theme.lua` loads `~/.local/state/omarchy/current/theme/neovim.lua` 
 
 ## Ghostty and Hyprland
 
-Install Ghostty yourself. Bootstrap links its config, which uses Gruvbox, Berkeley Mono at 14pt, and Shift+Enter as a newline for Claude Code. `config/ghostty/config.d/hyprland.tera` is rendered to `~/.config/ghostty/config.d/hyprland`. The render runs `command -v Hyprland`. When that binary is present the file contains `async-backend = epoll`. When it is absent the file is empty.
+Install Ghostty yourself. Bootstrap links its config, which uses Gruvbox, Berkeley Mono at 14pt, and the key bindings Omarchy ships: Shift+Enter and Alt+Shift+Enter are sent as CSI-u, so Claude Code and tmux can tell them from Enter, and Super+Ctrl+Shift+Alt with an arrow key resizes a split. `config/ghostty/config.d/hyprland.tera` is rendered to `~/.config/ghostty/config.d/hyprland`. The render runs `command -v Hyprland`. When that binary is present the file contains `async-backend = epoll`. When it is absent the file is empty.
+
+On Omarchy, `config/ghostty/config.d/omarchy.tera` is rendered to `~/.config/ghostty/config.d/omarchy` and loaded after the shared config. It holds Omarchy's Ghostty defaults: colors from the current Omarchy theme, the Omarchy font at 9pt, window padding, and a slower mouse scroll. The font is read with `omarchy font current` when the file is rendered, so run `mise dotfiles apply` after `omarchy font set`. On every other machine the file is empty.
 
 ## tmux
 
