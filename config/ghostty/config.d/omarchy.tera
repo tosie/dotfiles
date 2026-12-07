@@ -1,0 +1,28 @@
+{%- set omarchy = exec(command="sh -c 'command -v omarchy >/dev/null 2>&1 && printf yes || true'") | trim -%}
+{%- if omarchy == "yes" -%}
+{%- set font = exec(command="sh -c 'omarchy font current 2>/dev/null || true'") | trim -%}
+# Rendered by mise from config.d/omarchy.tera in the dotfiles repo. Edit that
+# file, not this one. These are Omarchy's Ghostty defaults, loaded after the
+# shared config so they win on an Omarchy desktop.
+
+# Colors follow the current Omarchy theme instead of Gruvbox.
+theme =
+config-file = ?"~/.local/state/omarchy/current/theme/ghostty.conf"
+
+# The font Omarchy had set when this file was rendered. After
+# `omarchy font set`, run `mise dotfiles apply` to pick up the new one.
+font-family = ""
+font-family = "{{ font | default(value="JetBrainsMono Nerd Font") }}"
+font-style = Regular
+font-size = 9
+
+window-theme = ghostty
+window-padding-x = 14
+window-padding-y = 14
+gtk-toolbar-style = flat
+
+# All shell integration options must be passed together.
+shell-integration-features = no-cursor,ssh-env
+
+mouse-scroll-multiplier = 0.95
+{%- endif -%}

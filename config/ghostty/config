@@ -1,15 +1,13 @@
 # The configuration can be reloaded at runtime by cmd+shift+, (macOS).
 theme = light:Gruvbox Light Hard,dark:Gruvbox Dark Hard
 
-font-family = "Berkeley Mono Variable"
+# Unquoted on purpose: `omarchy font set` rewrites quoted font-family lines in
+# ~/.config/ghostty/config, and that path is a symlink to this file.
+font-family = Berkeley Mono Variable
 font-size = 14
-auto-update-channel = tip
 
-mouse-hide-while-typing = true
-copy-on-select = clipboard
 cursor-style-blink = false
 cursor-style = block
-adjust-cursor-thickness = 300%
 
 # don't ask when closing
 confirm-close-surface = false
@@ -19,18 +17,7 @@ window-theme = system
 # don't show an overlay when resizing a window
 resize-overlay = never
 
-# always save the state of window when quitting
-window-save-state = always
-
 shell-integration-features = cursor,sudo,title,ssh-env
-window-inherit-working-directory = true
-
-# The opacity level (opposite of transparency) of an unfocused split.
-# Unfocused splits by default are slightly faded out to make it easier to see
-# which split is focused. To disable this feature, set this value to 1.
-unfocused-split-opacity = 0.90
-unfocused-split-fill = #a33503
-split-divider-color = #FF4F00
 
 # in Claude you can now change the Plan with alt+p on the fly, and the thinking
 # mode via alt+t. But in macOS, we use option, and it's not exactly an alt key.
@@ -41,21 +28,18 @@ macos-option-as-alt = left
 # Rendered by mise. Missing or empty when Hyprland is not installed.
 config-file = ?config.d/hyprland
 
-# navigate between splits (vim-style)
-# super+h requires remapping "Hide Ghostty" in macOS keyboard settings to F9
-# https://github.com/alacritty/alacritty/issues/5346#issuecomment-1055695103
-keybind = super+h=goto_split:left
-keybind = super+j=goto_split:bottom
-keybind = super+k=goto_split:top
-keybind = super+l=goto_split:right
+# Rendered by mise. Empty unless this machine runs Omarchy, where it puts the
+# Omarchy theme, font, and window settings on top of this file.
+config-file = ?config.d/omarchy
 
-# resize splits
-keybind = super+right=resize_split:right,50
-keybind = super+down=resize_split:down,50
-keybind = super+left=resize_split:left,50
-keybind = super+up=resize_split:up,50
-
+# The key bindings below are the ones Omarchy ships.
 keybind = shift+insert=paste_from_clipboard
 keybind = control+insert=copy_to_clipboard
-# Claude Code shift+enter support
-keybind = shift+enter=text:\n
+# Send Shift+Enter as CSI-u so TUIs can tell it from Enter.
+keybind = shift+enter=csi:13;2u
+# Send Alt+Shift+Enter as CSI-u so tmux can match M-S-Enter.
+keybind = alt+shift+enter=csi:13;4u
+keybind = super+control+shift+alt+arrow_down=resize_split:down,100
+keybind = super+control+shift+alt+arrow_up=resize_split:up,100
+keybind = super+control+shift+alt+arrow_left=resize_split:left,100
+keybind = super+control+shift+alt+arrow_right=resize_split:right,100
