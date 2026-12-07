@@ -66,6 +66,8 @@ Atuin starts offline. To sync later, run `atuin register` for the hosted service
 
 The alias list, the macOS, Linux, and Windows includes, and rerere stay. The default branch is `main`. Copy `config/git/local.example` to `~/.config/git/local` and put your name and email there. That file is gitignored. `git` is the real git binary.
 
+On Omarchy, `config/git/config-omarchy.tera` is rendered to `~/.config/git/config-omarchy` and included after the Linux file. It makes git sign in to GitHub over HTTPS with the GitHub CLI login, which is what `gh auth setup-git` sets up. The render runs `command -v omarchy` and `command -v gh`. When either is absent the file is empty. Do not run `gh auth setup-git` itself: it writes the same lines into `config/git/config`, where they would apply on every machine.
+
 ## Editor
 
 Neovim uses the LazyVim starter plus the Omarchy overlay in `config/nvim`. The first `nvim` launch installs plugins. `Space` is the leader key. `EDITOR` is `nvim`.
