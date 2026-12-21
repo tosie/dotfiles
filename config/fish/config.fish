@@ -2,11 +2,9 @@
 # Do not also set [bootstrap.mise_shell_activate] for fish.
 
 if status is-interactive
-    if not set -q LANG
-        set -gx LANG en_US.UTF-8
-        set -gx LANGUAGE en_US.UTF-8
-        set -gx LC_ALL en_US.UTF-8
-    end
+    set -gx LANG en_US.UTF-8
+    set -gx LANGUAGE en_US.UTF-8
+    set -gx LC_ALL en_US.UTF-8
 
     if command -q mise
         mise activate fish | source
