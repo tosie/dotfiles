@@ -1,0 +1,147 @@
+#!/usr/bin/env bash
+# Fast-forward this checkout, re-apply it with mise bootstrap, and upgrade
+# the [tools] in mise.toml. Safe to repeat.
+# ~/.local/bin/dot is a symlink into this repo once bin/ has been linked.
+set -euo pipefail
+
+usage() {
+  echo "Usage: dot [--dry-run]" >&2
+  exit 1
+}
+
+# Resolve the repo from this file, including when PATH runs a symlink.
+repo_root() {
+  local source="$1" target dir
+  case "$source" in
+    */*) ;;
+    *)
+      source=$(command -v "$source" 2>/dev/null) || source=""
+      if [ -z "$source" ]; then
+        echo "Could not find dot on PATH." >&2
+        return 1
+      fi
+      ;;
+  esac
+  while [ -L "$source" ]; do
+    dir=$(dirname "$source")
+    target=$(readlink "$source")
+    case "$target" in
+      /*) source=$target ;;
+      *) source=$dir/$target ;;
+    esac
+  done
+  if [ ! -e "$source" ]; then
+    echo "Could not resolve $1." >&2
+    return 1
+  fi
+  dir=$(CDPATH= cd -- "$(dirname "$source")" && pwd)
+  CDPATH= cd -- "$dir/.." && pwd
+}
+
+require_mise() {
+  if ! command -v mise >/dev/null 2>&1; then
+    echo "mise is not installed." >&2
+    exit 1
+  fi
+}
+
+require_main() {
+  local branch
+  if ! git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    echo "dot is not inside a git checkout ($root)." >&2
+    exit 1
+  fi
+  branch=$(git rev-parse --abbrev-ref HEAD)
+  if [ "$branch" != "main" ]; then
+    echo "dot updates main. This checkout is $branch." >&2
+    exit 1
+  fi
+  if ! git rev-parse --abbrev-ref '@{upstream}' >/dev/null 2>&1; then
+    echo "main has no upstream." >&2
+    exit 1
+  fi
+  if ! git diff --quiet || ! git diff --cached --quiet; then
+    echo "Tracked changes are present. Leave main clean before updating." >&2
+    git status --porcelain --untracked-files=no >&2
+    exit 1
+  fi
+}
+
+# Fetch, then stop when main and its upstream have split.
+fetch_upstream() {
+  local behind ahead
+  git fetch --quiet
+  behind=$(git rev-list --count "HEAD..@{upstream}")
+  ahead=$(git rev-list --count "@{upstream}..HEAD")
+  if [ "$ahead" -gt 0 ] && [ "$behind" -gt 0 ]; then
+    echo "main has diverged from its upstream. dot only fast-forwards." >&2
+    exit 1
+  fi
+}
+
+apply() {
+  mise bootstrap
+  mise upgrade --local -y
+}
+
+dry_run() {
+  local upstream behind
+  upstream=$(git rev-parse --abbrev-ref '@{upstream}')
+  echo "Dry run in $root"
+  echo "main is $(git rev-parse --short=12 HEAD), upstream is $upstream."
+  fetch_upstream
+  behind=$(git rev-list --count "HEAD..@{upstream}")
+  if [ "$behind" -eq 0 ]; then
+    echo "main is already up to date."
+  else
+    echo "Pull would add:"
+    git log --oneline "HEAD..@{upstream}"
+  fi
+  mise bootstrap --dry-run
+  mise upgrade --local --dry-run -y
+}
+
+# The pre-pull script execs this after a fast-forward. Keep the arguments stable.
+continue_update() {
+  local prev new
+  case "${1:-}" in
+    [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]*) ;;
+    *) usage ;;
+  esac
+  prev=$1
+  apply
+  new=$(git rev-parse --short=12 HEAD)
+  if [ "$prev" = "$new" ]; then
+    echo "main stayed at $new."
+  else
+    echo "main: $prev -> $new"
+  fi
+  echo "Open a new terminal, or run reload, to pick up fish changes."
+}
+
+root=$(repo_root "$0")
+cd "$root"
+require_mise
+
+case "${1:-}" in
+  "")
+    [ $# -eq 0 ] || usage
+    require_main
+    fetch_upstream
+    prev=$(git rev-parse --short=12 HEAD)
+    git merge --ff-only '@{upstream}'
+    exec "$root/bin/dot" --continue "$prev"
+    ;;
+  --dry-run)
+    [ $# -eq 1 ] || usage
+    require_main
+    dry_run
+    ;;
+  --continue)
+    [ $# -eq 2 ] || usage
+    continue_update "$2"
+    ;;
+  *)
+    usage
+    ;;
+esac

@@ -20,6 +20,14 @@ On macOS, the post-defaults hook unhides `~/Library` only while that folder is h
 
 Fish is not in winget. On Windows, install fish from [fishshell.com](https://fishshell.com/) before the fish config is useful. The other Windows tools come from winget.
 
+## Update
+
+Run `dot` on a machine that already has this repo. It fast-forwards `main`, runs `mise bootstrap`, and upgrades the tools in `[tools]` to the current latest. `mise.toml` keeps `latest`. A global `@latest` default follows that upgrade, so a login outside this repo picks up the new versions. The checkout has to be on `main`, with an upstream, and with no tracked changes. Open a new terminal, or run `reload`, to pick up fish changes.
+
+`dot --dry-run` fetches, prints the commits a pull would add, and prints the bootstrap and upgrade plans.
+
+The first time `bin/dot` is in the repo, run `bin/dot` from the clone. That links `~/.local/bin/dot`. After that, `dot` is on `PATH`.
+
 ## Layout
 
 `mise.toml` is the installer. It declares packages, links, the Hyprland Ghostty template, macOS defaults, and the bootstrap hooks.
