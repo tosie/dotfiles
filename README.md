@@ -70,6 +70,8 @@ Atuin starts offline. To sync later, run `atuin register` for the hosted service
 
 `reload` sources `conf.d`, `config.fish`, functions, and completions again in this shell. `c` with no argument opens `~/Developer`. With a path it opens that project, so `c some/project` is `~/Developer/some/project`. On a machine with no `~/Developer`, `c` uses `~/Projects` instead. Tab completes directories under that folder, one component at a time and ignoring case, so `c so` becomes `c some/` and `c some/pro` becomes `c some/project/`. The completed path uses each directory's real name. `tm` attaches the tmux session named `main`. `n` opens Neovim, and opens the current directory when called with no arguments. Docker keeps `d`, `d-c`, `dcd`, `dcu`, and `dcud`. Ruby keeps `be` and `ber`. OpenCode keeps `oc` and `ocm`.
 
+An alias is a fish function, stored in one of two places. A single alias can have its own file in `config/fish/functions/`, named after the function, which fish loads on first use. Aliases grouped by tool share a file in `config/fish/conf.d/` (`docker.fish`, `ruby.fish`, `opencode.fish`), which fish sources at startup. A file in `functions/` whose name differs from its function is not loaded in a fresh shell.
+
 ## Git
 
 The alias list, the macOS, Linux, and Windows includes, and rerere stay. The default branch is `main`. Copy `config/git/local.example` to `~/.config/git/local` and put your name and email there. That file is gitignored. `git` is the real git binary.
