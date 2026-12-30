@@ -67,16 +67,72 @@ require_main() {
   fi
 }
 
-# Fetch, then stop when main and its upstream have split.
+# Fetch, then compare main with its upstream. Sets rewritten=1 when the
+# upstream was force-pushed to a history that no longer contains the commit
+# main was tracking, and stops when the two have split for any other reason.
 fetch_upstream() {
   local behind ahead
+  rewritten=0
+  local_only=0
+  old_upstream=$(git rev-parse '@{upstream}')
   git fetch --quiet
   behind=$(git rev-list --count "HEAD..@{upstream}")
   ahead=$(git rev-list --count "@{upstream}..HEAD")
-  if [ "$ahead" -gt 0 ] && [ "$behind" -gt 0 ]; then
+  if [ "$ahead" -eq 0 ] || [ "$behind" -eq 0 ]; then
+    return 0
+  fi
+  if ! git merge-base HEAD '@{upstream}' >/dev/null 2>&1; then
+    rewritten=1
+  elif ! git merge-base --is-ancestor "$old_upstream" '@{upstream}'; then
+    rewritten=1
+  fi
+  if [ "$rewritten" -eq 0 ]; then
     echo "main has diverged from its upstream. dot only fast-forwards." >&2
     exit 1
   fi
+  # Commits made here that were never on the old upstream. An earlier fetch
+  # already moved the upstream ref, so the old one is unknown.
+  if [ "$old_upstream" = "$(git rev-parse '@{upstream}')" ]; then
+    local_only=unknown
+  else
+    local_only=$(git rev-list --count "$old_upstream..HEAD")
+  fi
+}
+
+report_rewrite() {
+  local upstream
+  upstream=$(git rev-parse --abbrev-ref '@{upstream}')
+  echo "The history of $upstream was rewritten. main cannot fast-forward to it."
+  echo "main is $(git rev-parse --short=12 HEAD), $upstream is $(git rev-parse --short=12 '@{upstream}')."
+  if [ "$local_only" = unknown ]; then
+    echo "dot cannot tell whether main holds commits that were never pushed. A hard reset would discard them."
+  elif [ "$local_only" -gt 0 ]; then
+    echo "A hard reset would discard $local_only local commit(s) that were never pushed:"
+    git log --oneline "$old_upstream..HEAD"
+  fi
+}
+
+# Replace main with the rewritten upstream, after asking.
+reset_to_upstream() {
+  local upstream answer old
+  upstream=$(git rev-parse --abbrev-ref '@{upstream}')
+  old=$(git rev-parse --short=12 HEAD)
+  report_rewrite
+  if [ ! -t 0 ]; then
+    echo "Run dot in a terminal to reset, or run: git reset --hard $upstream" >&2
+    exit 1
+  fi
+  printf 'Hard reset main to %s? [y/N] ' "$upstream"
+  read -r answer
+  case "$answer" in
+    y|Y|yes|Yes) ;;
+    *)
+      echo "main was left at $old."
+      exit 1
+      ;;
+  esac
+  git reset --hard --quiet '@{upstream}'
+  echo "The old main is still at $old. Keep it with: git branch old-main $old"
 }
 
 apply() {
@@ -91,7 +147,10 @@ dry_run() {
   echo "main is $(git rev-parse --short=12 HEAD), upstream is $upstream."
   fetch_upstream
   behind=$(git rev-list --count "HEAD..@{upstream}")
-  if [ "$behind" -eq 0 ]; then
+  if [ "$rewritten" -eq 1 ]; then
+    report_rewrite
+    echo "dot would offer a hard reset of main to $upstream."
+  elif [ "$behind" -eq 0 ]; then
     echo "main is already up to date."
   else
     echo "Pull would add:"
@@ -101,7 +160,7 @@ dry_run() {
   mise upgrade --local --dry-run -y
 }
 
-# The pre-pull script execs this after a fast-forward. Keep the arguments stable.
+# The pre-pull script execs this after a fast-forward or a reset. Keep the arguments stable.
 continue_update() {
   local prev new
   case "${1:-}" in
@@ -129,7 +188,11 @@ case "${1:-}" in
     require_main
     fetch_upstream
     prev=$(git rev-parse --short=12 HEAD)
-    git merge --ff-only '@{upstream}'
+    if [ "$rewritten" -eq 1 ]; then
+      reset_to_upstream
+    else
+      git merge --ff-only '@{upstream}'
+    fi
     exec "$root/bin/dot" --continue "$prev"
     ;;
   --dry-run)
