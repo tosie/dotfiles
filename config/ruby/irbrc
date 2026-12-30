@@ -1,4 +1,7 @@
 #!/usr/bin/ruby
+# Based on irbrc from Zach Holman's dotfiles, https://github.com/holman/dotfiles
+# Copyright (c) Zach Holman, http://zachholman.com. Used under the MIT License:
+# https://github.com/holman/dotfiles/blob/master/LICENSE.md
 require 'irb/completion'
 #require 'irb/ext/save-history'
 require 'rubygems'
