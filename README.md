@@ -26,6 +26,8 @@ Run `dot` on a machine that already has this repo. It fast-forwards `main`, runs
 
 `dot --dry-run` fetches, prints the commits a pull would add, and prints the bootstrap and upgrade plans.
 
+When the history of `origin/main` was rewritten with a force-push, `main` cannot fast-forward. `dot` then lists any local commits that were never pushed and asks whether to hard reset `main` to the upstream. It only asks in a terminal, and `dot --dry-run` only reports the rewrite. When `main` and its upstream have split for any other reason, `dot` stops.
+
 The first time `bin/dot` is in the repo, run `bin/dot` from the clone. That links `~/.local/bin/dot`. After that, `dot` is on `PATH`.
 
 ## Layout
